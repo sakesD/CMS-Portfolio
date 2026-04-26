@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build
+dist/
+build/
+.next/
+out/
+
+# Environment
+.env
+.env.local
+.env.production
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+docker-data/
+
+# Prisma
+packages/backend/prisma/*.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Testing
+coverage/
+
+# MinIO data
+minio-data/
+
+# Uploaded files
+packages/backend/uploads/

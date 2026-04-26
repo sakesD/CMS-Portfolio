@@ -1,0 +1,98 @@
+// ─── Prisma Schema ─── Portfolio Builder ────────────────
+// Run: npx prisma migrate dev --name init
+// Run: npx prisma generate
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./portfolio.db"
+}
+
+model User {
+  id            String      @id @default(uuid())
+  email         String      @unique
+  username      String      @unique
+  passwordHash  String      @map("password_hash")
+  avatarUrl     String?     @map("avatar_url")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  portfolios    Portfolio[]
+  assets        Asset[]
+
+  @@map("users")
+}
+
+model Portfolio {
+  id            String      @id @default(uuid())
+  userId        String      @map("user_id")
+  title         String
+  slug          String      @unique
+  customDomain  String?     @map("custom_domain")
+  isPublished   Boolean     @default(false) @map("is_published")
+  themeConfig   String?     @default("{}") @map("theme_config")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pages         Page[]
+
+  @@index([userId])
+  @@index([slug])
+  @@map("portfolios")
+}
+
+model Page {
+  id            String      @id @default(uuid())
+  portfolioId   String      @map("portfolio_id")
+  title         String
+  slug          String
+  orderIndex    Int         @default(0) @map("order_index")
+  seoMetadata   String?     @default("{}") @map("seo_metadata")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  portfolio     Portfolio   @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  blocks        Block[]
+
+  @@unique([portfolioId, slug])
+  @@index([portfolioId])
+  @@map("pages")
+}
+
+model Block {
+  id              String    @id @default(uuid())
+  pageId          String    @map("page_id")
+  type            String
+  orderIndex      Int       @default(0) @map("order_index")
+  content         String    @default("{}") 
+  styleOverrides  String?   @default("{}") @map("style_overrides")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  page            Page      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId])
+  @@index([pageId, orderIndex])
+  @@map("blocks")
+}
+
+model Asset {
+  id                String    @id @default(uuid())
+  userId            String    @map("user_id")
+  originalFilename  String    @map("original_filename")
+  mimeType          String    @map("mime_type")
+  fileSize          Int       @map("file_size")
+  thumbnailUrl      String?   @map("thumbnail_url")
+  webUrl            String?   @map("web_url")
+  originalUrl       String    @map("original_url")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("assets")
+}
