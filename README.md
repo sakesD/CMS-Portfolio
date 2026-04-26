@@ -19,7 +19,7 @@
 
 ---
 
-## 🧱s Tipe Block yang Tersedia
+## 🧱 Tipe Block yang Tersedia
 
 | Block | Kegunaan |
 |-------|----------|
